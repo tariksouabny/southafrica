@@ -6,7 +6,7 @@ The project estimates the fraction of measured energy from a controlled vessel-p
 
 1. Read the archive's notes on timestamps, observation duration, band levels, and quality fields. [Data dictionary](data/raw/South_African_Real_Acoustics/DATA_DICTIONARY.md)
 2. Open the audit notebook in VS Code and select the existing `.venv` Python kernel. Run all cells with Sea Point selected. The first cell prints the interpreter path. [01 Data audit](notebooks/01_data_audit.ipynb)
-3. Review the recorder cadence, short observations, and finite band coverage. Use those results to choose a minute-assignment rule for the first 15×25 window and plot it as a band-level heatmap.
+3. Review the recorder cadence, short observations, and finite band coverage. Then run the exploration notebook to build two 15×25 Sea Point windows and compare the complete window with one that crosses a recording gap. The notebook saves the heatmap to `outputs/figures/sea_point_windows.png`. [02 Acoustic exploration](notebooks/02_acoustic_exploration.ipynb)
 
 The audit uses pandas and PyArrow from the project environment. On a fresh setup, run these commands in PowerShell from the project root.
 
