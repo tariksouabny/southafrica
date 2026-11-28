@@ -27,14 +27,21 @@ RIDGE_ALPHA = 10.0
 
 
 @dataclass(frozen=True)
+class SourceEnergies:
+    background: np.ndarray
+    addition: np.ndarray
+
+
+@dataclass(frozen=True)
 class RegressionPartition:
     features: pd.DataFrame
     target: np.ndarray
     background_windows: pd.DataFrame
     windows_db: np.ndarray
+    source_energies: SourceEnergies | None = None
 
 
-def _sample_background_windows(site_file, rng):
+def _sample_background_windows(site_file, rng, *, select_windows=None):
     """Place eligible rows into non-overlapping windows on the export clock."""
     observations = pd.read_parquet(
         site_file, columns=["site", "recorder", "t", "dur", *BAND_COLUMNS]
@@ -58,8 +65,10 @@ def _sample_background_windows(site_file, rng):
     if candidates.empty:
         raise ValueError(f"No eligible background windows in {site_file.name}.")
 
-    windows = candidates.sample(
-        n=min(len(candidates), MAX_WINDOWS_PER_SITE), random_state=rng
+    windows = (
+        candidates.sample(n=min(len(candidates), MAX_WINDOWS_PER_SITE), random_state=rng)
+        if select_windows is None
+        else select_windows(candidates)
     ).reset_index(drop=True)
     selected = rows.merge(
         windows[window_keys].assign(window_index=windows.index),
@@ -75,10 +84,15 @@ def _sample_background_windows(site_file, rng):
     return levels, windows
 
 
+def linear_band_energy(levels_db, observed):
+    """Convert observed dB cells to relative linear energy for summation."""
+    return np.where(observed, 10.0 ** (levels_db.astype(float) / 10), 0.0)
+
+
 def _mix_artificial_additions(background_db, rng):
     """Make artificial additions and compute their shares over observed cells."""
     observed = np.isfinite(background_db)
-    background_energy = np.where(observed, 10.0 ** (background_db.astype(float) / 10), 0.0)
+    background_energy = linear_band_energy(background_db, observed)
 
     # Smooth time and frequency profiles provide independent artificial references.
     minutes = np.arange(WINDOW_MINUTES)[None, :, None]
@@ -103,7 +117,7 @@ def _mix_artificial_additions(background_db, rng):
 
     mixed_db = np.full_like(mixed_energy, np.nan)
     np.log10(mixed_energy, out=mixed_db, where=observed)
-    return mixed_db * 10, target, scale
+    return mixed_db * 10, target, scale, SourceEnergies(background_energy, added_energy)
 
 
 def _window_features(windows_db):
@@ -122,13 +136,13 @@ def _window_features(windows_db):
     )
 
 
-def _build_partition(acoustics_dir, site_names, seed):
+def _build_partition(acoustics_dir, site_names, seed, *, keep_sources=False):
     sampling_seed, addition_seed = seed.spawn(2)
     sampling_rng = np.random.default_rng(sampling_seed)
     sampled = [_sample_background_windows(acoustics_dir / name, sampling_rng) for name in site_names]
     levels, manifests = zip(*sampled, strict=True)
     background = np.concatenate(levels)
-    mixture, target, scale = _mix_artificial_additions(
+    mixture, target, scale, source_energies = _mix_artificial_additions(
         background, np.random.default_rng(addition_seed)
     )
     manifest = pd.concat(manifests, ignore_index=True).assign(addition_scale=scale)
@@ -137,14 +151,17 @@ def _build_partition(acoustics_dir, site_names, seed):
         target=target,
         background_windows=manifest,
         windows_db=mixture,
+        source_energies=source_energies if keep_sources else None,
     )
 
 
-def build_demo_partitions(project_root):
-    """Split backgrounds by site and generate additions independently in each split."""
+def build_demo_partitions(project_root, *, include_training_sources=False):
+    """Split by site and optionally retain the known training mixture components."""
     acoustics_dir = Path(project_root) / "data/raw/South_African_Real_Acoustics/acoustics"
     train_seed, validation_seed = np.random.SeedSequence(DEMO_SEED).spawn(2)
-    train = _build_partition(acoustics_dir, TRAIN_SITES, train_seed)
+    train = _build_partition(
+        acoustics_dir, TRAIN_SITES, train_seed, keep_sources=include_training_sources
+    )
     validation = _build_partition(acoustics_dir, VALIDATION_SITES, validation_seed)
     return train, validation
 
