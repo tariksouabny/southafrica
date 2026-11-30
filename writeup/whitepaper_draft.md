@@ -1,6 +1,6 @@
 # Transfer of Controlled Vessel Passage Models Across South African Acoustic Recordings
 
-*Working draft*
+*Earlier working draft. The completed paper is in [whitepaper.tex](whitepaper.tex).*
 
 ## Abstract
 

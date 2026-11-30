@@ -41,7 +41,9 @@ class RegressionPartition:
     source_energies: SourceEnergies | None = None
 
 
-def _sample_background_windows(site_file, rng, *, select_windows=None):
+def _sample_background_windows(
+    site_file, rng, *, select_windows=None, minimum_observed_fraction=MIN_OBSERVED_FRACTION
+):
     """Place eligible rows into non-overlapping windows on the export clock."""
     observations = pd.read_parquet(
         site_file, columns=["site", "recorder", "t", "dur", *BAND_COLUMNS]
@@ -60,7 +62,7 @@ def _sample_background_windows(site_file, rng, *, select_windows=None):
 
     window_keys = ["site", "recorder", "window_start"]
     coverage = rows.groupby(window_keys)["observed_cells"].sum().reset_index()
-    minimum_cells = MIN_OBSERVED_FRACTION * WINDOW_MINUTES * len(BAND_COLUMNS)
+    minimum_cells = minimum_observed_fraction * WINDOW_MINUTES * len(BAND_COLUMNS)
     candidates = coverage.loc[coverage["observed_cells"].ge(minimum_cells)]
     if candidates.empty:
         raise ValueError(f"No eligible background windows in {site_file.name}.")

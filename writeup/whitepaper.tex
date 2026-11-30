@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=3cm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{writeup/figures/}{outputs/writeup/}{figures/}{../outputs/writeup/}}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.80}
+
+\title{Transfer of Vessel-Passage Energy Models\\Across South African Acoustic Recordings}
+\author{Tarik Souabny}
+\date{30 November 2026}
+\hypersetup{
+  pdftitle={Transfer of Vessel-Passage Energy Models Across South African Acoustic Recordings},
+  pdfauthor={Tarik Souabny}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Controlled additions provide known energy fractions for evaluating vessel-noise models when field recordings lack source labels. We test how these models transfer across background recordings, passage references, and addition durations. Non-negative matrix factorization (NMF) achieved a share root mean squared error (RMSE) of 0.1328 on Bird Island backgrounds with analytic additions and 0.3554 on Saldanha Bay backgrounds with recorded additions. Ridge regression trained with recorded passages achieved 0.1505 on the same Saldanha Bay holdout and 0.2663 on the challenge's public split. Redistributing the same added energy across nine nominal minute slots raised grouped development RMSE from 0.1485 to 0.1809. We also applied the frozen model to 1,910 unaugmented windows from four previously unused recorders at Richards Bay and St Francis. We map relative received levels, compare them with model responses, and show that deleting five minutes from complete windows shifts the Ridge response substantially. The controlled results support transfer within the recorded mixture procedure. The field results describe measured sound and model sensitivity under recording conditions where individual sources remain unverified.
+\end{abstract}
+
+\section{Introduction}
+
+Hydrophones record vessel sound alongside biological sound, weather, and other local sources. The Underwater Vessel Noise Challenge provides South African measurements as minute-level frequency-band summaries. The archive contains about 1.72 million records across ten sites with unlabelled acoustic activity. The challenge evaluates controlled additions to these backgrounds so that the contribution of the added passage can be computed directly. The same field archive enables a separate study of measured sound and model behaviour on unaugmented recordings. \cite{challenge,archive}
+
+We ask how much of the accuracy from one controlled mixture protocol survives a change to recorded passages, new background recorders, and longer additions. We compare fixed analytic models across two protocols, evaluate a model trained with recorded passages on reserved backgrounds and passage recordings, and compare its local and public scores. The field study measures sound relative to each recorder's usual level and tests how the frozen model responds to temporal structure and missing observations.
+
+\section{Data and methods}
+
+\subsection{Acoustic windows and energy labels}
+
+We place observations on the original export clock, using non-overlapping quarter-hours within each recorder. We exclude observations shorter than 55 seconds and minutes with duplicate records for the same recorder. The $15\times25$ grid spans nominal base-10 third-octave band centres from 31.6 to 7,943.3 Hz. Controlled benchmarks require finite levels in at least 80\% of grid cells. Missing cells remain missing in every model input. \cite{archive}
+
+Let $M$ be the set of observed minute-band cells, indexed by minute $t$ and band $f$. We convert background level $L_{tf}$ to relative linear energy $B_{tf}=10^{L_{tf}/10}$. For an addition profile $R$ we scale by $s$ to impose the desired fraction $q$, then evaluate the resulting label $y$ over that same mask.
+\begin{equation}
+s = \frac{q}{1-q}\frac{\sum_{(t,f)\in M}B_{tf}}{\sum_{(t,f)\in M}R_{tf}},
+\qquad
+y = \frac{\sum_{(t,f)\in M}sR_{tf}}{\sum_{(t,f)\in M}(B_{tf}+sR_{tf})}.
+\label{eq:share}
+\end{equation}
+The observed input becomes $10\log_{10}(B_{tf}+sR_{tf})$. The label accounts for the entire added reference, including any ambient sound it contains. A zero label denotes a window with zero controlled addition. Naturally present sound enters the background sum. Clean backgrounds and addition components are available during mixture construction. At prediction time, models receive the mixed grid and its missing cells. \cite{challenge}
+
+\subsection{Analytic benchmark and frozen models}
+
+The first protocol uses 1,200 training backgrounds from Durban, Cape Recife, and Sea Point and 500 Bird Island development backgrounds. We mix smooth time-frequency profiles with independent random draws in each partition. Positive target fractions are sampled between 0.02 and 0.75, with a zero addition assigned at roughly one quarter of draws. The site, recorder, source export, and analytic reference identifiers were checked for separation.
+
+NMF learns six background basis spectra from training minutes and four addition bases from integrated training addition spectra. Each spectrum used to fit the dictionaries is normalised by its total energy. At inference, non-negative least squares fits coefficients to the observed bands of each minute. The reconstructed addition share uses the energies of the reconstructed background and addition over the available bands. With $r_t$ denoting this reconstructed share and $S_t$ the measured energy across those bands, the window estimate is $\sum_t S_t r_t\,/\,\sum_t S_t$. The dictionary is held fixed during that fit. This weighting keeps the estimate tied to measured energy when coverage changes. \cite{nmf}
+
+Ridge uses 52 features comprising each band's median and range across the window, the mean absolute change between observed adjacent minute-band cells, and the observed-cell fraction. Median imputation and standardisation are fitted on training features and Ridge uses $\alpha=10$. We clip predicted shares to $[0,1]$. A constant benchmark uses the mean target fraction from the analytic training set.
+
+\subsection{Recorded passages and grouped evaluation}
+
+We use public 20-second waveform clips from HearMyShip V1, recorded in the coastal channel near Šibenik, Croatia. For each clip we integrate one-second Hann power spectra over the same 25 band limits, then normalise the aggregate to unit total energy. Each clip occupies one minute slot per mixture. We assign shares from $\{0,0.08,0.18,0.35,0.55,0.70\}$ and scale each clip on its observed cells using Equation~\ref{eq:share}. This protocol changes the passage spectrum and its time profile relative to the analytic benchmark. \cite{hearmyship,hearmyshipdata,periodogram}
+
+\begin{table}[htbp]
+\centering
+\caption{Recorded benchmark splits. A background period is a two-hour block within a recorder.}
+\label{tab:splits}
+\small
+\begin{tabular}{@{}p{0.38\linewidth}rrrr@{}}
+\toprule
+Background cohort & Windows & Periods & Clips & Dates \\
+\midrule
+Development (new Durban periods, Fish Hoek, Riy Banks) & 327 & 72 & 16 & 4 \\
+Saldanha Bay holdout & 142 & 24 & 8 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four development folds jointly hold out background blocks and passage recording dates. Durban development excludes periods used by the analytic models and neighbouring windows in those periods. Saldanha Bay contributes a separate site and the held-out passage dates are 5 and 6 September 2023 (Table~\ref{tab:splits}). The original analytic NMF and Ridge are evaluated unchanged. We compare two alternative sizes of the NMF dictionaries, three blends of the original models, and two recorded Ridge variants with and without the NMF share as a feature. Plain Ridge trained on recorded mixtures has the lowest mean fold RMSE (0.1467). We freeze the selected fit on all 327 development mixtures before opening the Saldanha Bay holdout. A separate logistic regression ($C=1$) trained on the recorded development mixtures estimates evidence of any controlled addition.
+
+\section{Transfer across controlled mixtures}
+
+\begin{table}[htbp]
+\centering
+\caption{Share RMSE by model and evaluation set. Recorded Ridge on the development set pools the four out-of-fold predictions. Dashes indicate unevaluated combinations.}
+\label{tab:rmse}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Bird Island & Recorded dev. & Saldanha Bay & Public \\
+\midrule
+Analytic training mean & 0.2497 & 0.2513 & 0.2501 & --- \\
+Analytic NMF & \textbf{0.1328} & 0.2561 & 0.3554 & --- \\
+Analytic Ridge & 0.1618 & 0.2474 & 0.2499 & --- \\
+Recorded Ridge & --- & \textbf{0.1485} & \textbf{0.1505} & 0.2663 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ranking on Bird Island changes when we use recorded passages (Table~\ref{tab:rmse}). In Saldanha Bay, the original NMF's mean predicted share is 0.443 on the 24 zero-addition mixtures. On weak additions of 0.08 or 0.18, NMF and Recorded Ridge overestimate by 0.336 and 0.113 on average, respectively. Recorded Ridge underestimates the stronger additions by 0.103 on average. Its RMSE is 0.1630 and 0.1364 across the two reserved recording dates. The 142 holdout mixtures reuse eight clips from those two dates. Variation across independently recorded passage sources is therefore only lightly sampled.
+
+On the first public submission, Recorded Ridge scored $1-\mathrm{RMSE}=0.7337$, equivalent to RMSE 0.2663. The evidence AUC was 0.9985 in grouped development and 0.5364 on the public split. This split covers roughly 30\% of the challenge windows. Ranking uses the share RMSE, while evidence AUC is diagnostic. The challenge evaluation received predictions from the frozen models and preprocessing. The public aggregate scores leave the individual sources of error unresolved. \cite{challenge}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{benchmark_transfer.png}
+\caption{Share error across evaluation sets and under a paired timing perturbation. The timing experiment redistributes the same clip spectrum and energy share over $1$, $3$, $5$, or $9$ nominal minute slots in each of the 327 recorded development mixtures.}
+\label{fig:benchmarks}
+\end{figure}
+
+\subsection{Sensitivity to temporal concentration}
+
+The recorded benchmark places all added energy from each clip within one minute. We hold the background, mask, source spectrum, and true share fixed, and redistribute the spectrum with a triangular time profile in each window. The profile is centred at the original onset slot where it fits and shifted inward at the edges. We rescale its energy after applying the original mask. In each fold, models learn from one-slot mixtures in the other three folds and score every duration for the same held-out windows.
+
+RMSE rises from 0.1485 for one slot to 0.1551, 0.1709, and 0.1809 for three, five, and nine slots (Figure~\ref{fig:benchmarks}). Evidence AUC declines from 0.9985 to 0.9680 between the first and last settings. The supplied starter describes passages adapted from Ocean Networks Canada recordings with variation in trajectories and acoustic channels. Our experiment isolates one sensitivity of the training protocol. Timing, passage acoustics, background conditions, and target distributions can all contribute to the public transfer gap. \cite{starter}
+
+\section{Application to unaugmented recordings}
+
+\subsection{Held-out sites and baseline}
+
+Richards Bay and St Francis have four recorder identifiers disjoint from those used for all controlled benchmarks and model selection. We keep the trained model fixed, use the same non-overlapping windows, and allow at least 50\% observed cells to retain naturally incomplete windows. We select up to 60 eligible export days per recorder, evenly spaced among the available days, then up to eight evenly spaced windows among each sampled day's eligible times. Selection depends only on archive timestamps and coverage.
+
+For the measured baseline, let $C_w$ be the set of minutes in window $w$ with all 25 bands present. We define the relative received level $E_{rw}$ for recorder $r$ as
+\begin{equation}
+D_w = 10\log_{10}\!\left(
+     \frac{\sum_{t\in C_w}\sum_{f=1}^{25}10^{L_{tf}/10}}{25|C_w|}
+     \right),
+\qquad
+E_{rw} = D_w - \operatorname{median}_{w'\text{ at }r}(D_{w'}).
+\label{eq:baseline}
+\end{equation}
+All sampled windows have at least one complete measured minute. This is a recorder-relative index in export dB, computed from the same frequency range at each measured minute. The frozen model uses every observed cell in the grid. We average each measure by recorder-day before aggregating to site means or monthly values. We report conditional percentile intervals from 2,000 resamples of recorder-week blocks within recorder. The recorder median used for centring is held fixed in those resamples.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{field_activity.png}
+\caption{Recorder-relative acoustic level and frozen Ridge response at two held-out sites. Map markers show candidate site locations and their sampled recorder-day counts. Each time-series point averages sampled recorder-days within one export month. Empty months have no point. The dashed line marks the recorder-relative zero. Coastline from Natural Earth. \cite{naturalearth}}
+\label{fig:map}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Held-out field coverage and conditional 95\% intervals. Response is the frozen share output applied to unaugmented sound.}
+\label{tab:field}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Site & Windows & Recorder-weeks & Relative level (dB) & Ridge response \\
+\midrule
+Richards Bay & 1,430 & 122 & $1.51\,[-0.02,\,3.05]$ & $0.085\,[0.075,\,0.095]$ \\
+St Francis & 480 & 24 & $2.16\,[-0.78,\,5.24]$ & $0.406\,[0.357,\,0.455]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Richards Bay contributes 180 recorder-days across three recorders between May 2017 and May 2024. St Francis contributes 60 days from one recorder between April 2015 and February 2016 (Figure~\ref{fig:map}). The sample covers 1,430 of 66,783 eligible Richards Bay windows and 480 of 3,372 at St Francis. Of those sampled, 331 have gaps at Richards Bay and all are complete at St Francis. The mean relative levels have overlapping block intervals, while the mean Ridge responses differ substantially (Table~\ref{tab:field}). The sites were sampled in different years and with different recorders. The intervals describe variability within the sampled recording blocks and provide limited information about an effect of geography.
+
+\subsection{Measured cases and paired controls}
+
+Figure~\ref{fig:cases} compares three acoustic cases selected using measurements alone. We choose the complete window nearest the 10th percentile of relative level, the complete window nearest the 95th percentile of peak-minus-median minute level, and the incomplete window nearest 70\% coverage. The quiet window is 9.2 dB below its recorder reference and receives a share of 0.00 with an evidence score of 0.59. A one-minute transient increases the relative window level to 20.3 dB and elicits a share of 0.30. Its source is unresolved. The adjacent recorded window shows a persistent low-frequency band and five minutes of unavailable measurements. Its measured index is 0.9 dB and its share response is 0.00. The three cases show distinct responses to measured patterns at one Richards Bay recorder.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{field_cases.png}
+\caption{Unaugmented Richards Bay cases on the map in Figure~\ref{fig:map}. Heatmaps align the 25 measured bands with the minute-level baseline below (mean band energy in the minute, in export dB, relative to the recorder reference). Grey indicates unavailable cells. The Ridge number above each plot is one response for the 15-minute span.}
+\label{fig:cases}
+\end{figure}
+
+On 1,579 complete windows, we permute minute order while preserving every spectrum and the window's measured energy. The median absolute Ridge response change is 0.006, with a 90th percentile of 0.049. The permutation leaves band medians, ranges, and coverage unchanged and can affect the adjacent-minute change feature. Masking the central five minutes gives a median absolute change of 0.111 and a 90th percentile of 0.427. The median signed change is $-0.111$. The corresponding median absolute changes in evidence are 0.002 and 0.281. The dropout control removes energy from the observed grid, changes several features at once, and moves coverage below the 80\% training cutoff. The response can fall sharply when a gap is introduced into the same recording.
+
+\section{Discussion and conclusion}
+
+The analytic NMF was sensitive to the difference between its training profiles and the recorded mixture protocol. Recorded Ridge transferred to a new site and new passage dates within the latter protocol, but its public score shows a larger error on challenge mixtures. The paired duration experiment provides a concrete example of how the same energy fraction becomes harder to estimate as its temporal concentration changes. The relation between the public gap and any one design choice remains uncertain because the test supplies aggregate scores.
+
+In unaugmented recordings the measured baseline gives a site- and time-indexed description of total received acoustic activity. Ridge and its companion evidence classifier respond to patterns they learned from controlled additions. Quantitative evidence for natural vessel attribution would require time-aligned independent observations and a check of received levels under known recorder calibration. The site coordinates are provisional, the export clock lacks verified UTC alignment, and ambient sources can produce the same acoustic features. We therefore report the map in recorder-relative export dB and interpret the model outputs as diagnostic responses. The measured case comparisons and the dropout control show where this inference procedure is vulnerable even before evaluating source attribution.
+
+\clearpage
+\begin{thebibliography}{9}
+\small
+\bibitem{challenge} Zindi. \emph{Underwater Vessel Noise Challenge by the French Embassy in South Africa}. Evaluation and research write-up guidance.
+\href{https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge}{Challenge information}.
+\bibitem{archive} NRF-SAEON, SANBI, and South African Underwater Radiated Noise Consortium data holders.
+\emph{South African real acoustic measurements}. Challenge archive and documentation.
+\href{https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge/data}{Data distribution}.
+\bibitem{starter} Zindi. \emph{Maritime starter notebook}. Benchmark construction and source notes for adapted VTUAD v1.3.2 components from Ocean Networks Canada.
+\href{https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge/data}{Starter distribution}.
+\bibitem{hearmyship} M.\ Shipton et al. A Database of Underwater Radiated Noise from Small Vessels in the Coastal Area.
+\emph{Scientific Data}, 12, 2025.
+\href{https://doi.org/10.1038/s41597-025-04584-x}{DOI 10.1038/s41597-025-04584-x}.
+\bibitem{hearmyshipdata} M.\ Shipton et al. \emph{HearMyShip database}, V1. Science Data Bank. CC0 1.0.
+\href{https://doi.org/10.57760/sciencedb.13099}{Dataset record},
+\href{https://hearmyship.fer.hr/}{public WAV provider}.
+\bibitem{nmf} D.\ D.\ Lee and H.\ S.\ Seung. Algorithms for Non-negative Matrix Factorization.
+\emph{Advances in Neural Information Processing Systems}, 13, 2000.
+\href{https://papers.nips.cc/paper_files/paper/2000/hash/f9d1152547c0bde01830b7e8bd60024c-Abstract.html}{Proceedings}.
+\bibitem{periodogram} SciPy developers. \emph{Periodogram power spectral density estimation}.
+\href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.periodogram.html}{SciPy reference}.
+\bibitem{naturalearth} Natural Earth. \emph{1:110m coastline}, v5.1.2. Public domain.
+\href{https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/}{Coastline dataset}.
+\end{thebibliography}
+
+\appendix
+\section{Reproduction and provenance}
+
+The accompanying repository's README gives the execution order. \path{src/freeze_nmf.py} saves the original analytic inputs, targets, predictions, preprocessing and fitted components. \path{notebooks/05_validation_error_analysis.ipynb} runs the grouped screening and freezes the selection. \path{src/final_validation.py} evaluates the reserved recordings and \path{src/prepare_recorded_submission.py} packages the fixed Ridge and evidence models. The exact HearMyShip reference IDs, dates, URLs, licences and WAV checksums are in \path{writeup/inputs/hearmyship}. The analytic, recorded-development, and reserved evaluations use seeds 42, 20261128, and 20261129, respectively.
+
+Run \path{src/writeup_benchmarks.py} to recreate the paired timing metrics and Figure~\ref{fig:benchmarks}. Run \path{src/field_analysis.py} to recreate Figures~\ref{fig:map} and~\ref{fig:cases} and the field tables. The field output \path{outputs/writeup/field_windows.csv} declares each window identifier as the archive site, recorder identifier, and 15-minute start on the unmodified export clock. The same directory contains the case IDs, counts, summaries, control results, and input checksums. The bootstrap and permutation use seeds 20261130 and 20261131. Measured case graphics and per-window data are generated locally from the authorised archive.
+
+The runs used Python 3.14.6, NumPy 2.5.5, pandas 3.1.1, PyArrow 26.0.1, SciPy 1.18.1, scikit-learn 1.9.1, Matplotlib 3.11.2, joblib 1.6.0, and threadpoolctl 3.8.0. The public metrics were transcribed from the first submission's reported scores.
+
+\end{document}

@@ -22,7 +22,9 @@ from src.acoustic_validation import (
     mix_recorded_windows,
     prediction_table,
 )
-from src.fetch_hearmyship import CATALOGUE, FINAL_DAYS, _clip_url, _get_json, fetch_clip
+from src.fetch_hearmyship import (
+    CATALOGUE, FINAL_DAYS, _clip_url, _get_json, fetch_clip, restore_published_recordings,
+)
 from src.freeze_nmf import sha256, staged_artifacts
 from src.nmf_development import SELECTED_NAME, predict_selected, read_selection
 
@@ -43,6 +45,8 @@ def download_reserved(project_root):
     directory = project_root / "data/external/hearmyship"
     destination = directory / "final_recordings.csv"
     if destination.exists():
+        return destination
+    if restore_published_recordings(project_root, destination, "final_holdout"):
         return destination
     index = pd.read_csv(directory / "recordings.csv", keep_default_na=False)
     selected = index.loc[index["split"].eq("final_holdout")]

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.parse import quote, urljoin, urlparse
 from urllib.request import urlopen
@@ -16,6 +17,7 @@ DOI = "10.57760/sciencedb.13099"
 RIGHTS_RECORD = f"https://api.datacite.org/dois/{DOI}"
 DEVELOPMENT_DAYS = ("2023-08-02", "2023-08-09", "2023-08-21", "2023-09-01")
 FINAL_DAYS = ("2023-09-05", "2023-09-06")
+PUBLISHED_MANIFESTS = Path("writeup/inputs/hearmyship")
 
 
 def _get_json(url):
@@ -34,6 +36,7 @@ def fetch_clip(directory, row):
     if urlparse(row["source_url"]).netloc != urlparse(PROVIDER).netloc:
         raise ValueError("Unexpected audio host.")
     path = directory / row["filename"]
+    expected = row.get("sha256")
     if not path.exists():
         with urlopen(row["source_url"], timeout=60) as response:
             content = response.read(32 * 1024**2 + 1)
@@ -44,10 +47,14 @@ def fetch_clip(directory, row):
             or len(content) < int.from_bytes(content[4:8], "little") + 8
         ):
             raise ValueError(f"Unexpected WAV data for {row['reference_id']}.")
+        if expected and hashlib.sha256(content).hexdigest() != expected:
+            raise ValueError(f"Downloaded WAV checksum differs for {row['reference_id']}.")
         with path.open("xb") as output:
             output.write(content)
     with path.open("rb") as source:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
+    if expected and digest != expected:
+        raise ValueError(f"Local WAV checksum differs for {row['reference_id']}.")
     return dict(row, sha256=digest)
 
 
@@ -78,10 +85,32 @@ def _select_day(directory, rows):
     return selected
 
 
+def restore_published_recordings(project_root, destination, split):
+    """Restore the exact references used by the paper when a manifest is included."""
+    manifest = project_root / PUBLISHED_MANIFESTS / destination.name
+    if not manifest.is_file():
+        return False
+
+    table = pd.read_csv(manifest, keep_default_na=False)
+    required = table.loc[table["split"].eq(split)].to_dict(orient="records")
+    if not required:
+        raise ValueError(f"No published references for {split}.")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        list(workers.map(lambda row: fetch_clip(destination.parent, row), required))
+    with TemporaryDirectory(dir=destination.parent) as staging:
+        copy = Path(staging) / destination.name
+        copy.write_bytes(manifest.read_bytes())
+        copy.replace(destination)
+    return True
+
+
 def fetch(project_root):
     directory = project_root / "data/external/hearmyship"
     manifest_path = directory / "recordings.csv"
     if manifest_path.exists():
+        return manifest_path
+    if restore_published_recordings(project_root, manifest_path, "development"):
         return manifest_path
 
     rights = _get_json(RIGHTS_RECORD)["data"]["attributes"]
