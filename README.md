@@ -1,6 +1,6 @@
 # Vessel-passage energy in South African hydrophone recordings
 
-How well can a model identify the acoustic energy from a vessel passage when it sees only fifteen minutes of band levels? The South African archive provides real hydrophone backgrounds without verified labels for individual sound sources. We add passage references to measured backgrounds in linear energy, calculate the added share on the observed cells, and test how well models recover that share from the mixture alone. The field study then compares the frozen model with measured sound at two unused sites. [Challenge overview and data](https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge)
+How well can a model identify the acoustic energy from a vessel passage when it sees only fifteen minutes of band levels? The South African archive provides real hydrophone backgrounds without verified labels for individual sound sources. I added passage references to measured backgrounds in linear energy, calculate the added share on the observed cells, and test how well models recover that share from the mixture alone. The field study then compares the frozen model with measured sound at two unused sites. [Challenge overview and data](https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge)
 
 The full [LaTeX whitepaper](writeup/whitepaper.tex) describes the split design, the public submission, and the field cases and controls.
 
@@ -21,7 +21,7 @@ The 500 Bird Island targets came from known analytic additions. Non-negative mat
 
 ## What the field recordings show
 
-We applied the frozen models to 1,910 unaugmented windows from four held-out recorders at Richards Bay and St Francis. The map shows candidate site coordinates and sampled days. The monthly measurements are in export dB relative to each recorder's median. Ridge responses depend on the acoustic patterns and coverage it learned from controlled mixtures. Over 1,579 complete field windows, shuffling minutes changed its share output by a median absolute 0.006. Removing five minutes changed it by 0.111. The archive supports comparisons with measured relative sound levels. Quantifying natural vessel contributions would require independent source evidence and verified calibration and clock alignment.
+I applied the frozen models to 1,910 unaugmented windows from four held-out recorders at Richards Bay and St Francis. The map shows candidate site coordinates and sampled days. The monthly measurements are in export dB relative to each recorder's median. Ridge responses depend on the acoustic patterns and coverage it learned from controlled mixtures. Over 1,579 complete field windows, shuffling minutes changed its share output by a median absolute 0.006. Removing five minutes changed it by 0.111. The archive supports comparisons with measured relative sound levels. Quantifying natural vessel contributions would require independent source evidence and verified calibration and clock alignment.
 
 ![South African coastline with Richards Bay and St Francis, sampled recorder-day counts, monthly relative acoustic levels, and Ridge responses](writeup/figures/field_activity.png)
 
