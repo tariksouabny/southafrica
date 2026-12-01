@@ -4,7 +4,7 @@ How well can a model identify the acoustic energy from a vessel passage when it 
 
 The full [LaTeX whitepaper](writeup/whitepaper.tex) describes the split design, the public submission, and the field cases and controls.
 
-## What we found
+## Findings
 
 | Model | Bird Island, analytic additions | Recorded development | Saldanha Bay, recorded holdout | Public challenge |
 | --- | ---: | ---: | ---: | ---: |
