@@ -1,0 +1,16 @@
+{
+  "inputs": "Recorded development windows and an all-missing fixture",
+  "rows": 328,
+  "acoustic_columns": 375,
+  "checks": [
+    "schema",
+    "reordered acoustic columns",
+    "sample ID order",
+    "leading zeros",
+    "missing values",
+    "empty-window defaults",
+    "finite bounded predictions"
+  ],
+  "bundle_sha256": "3c621875a4268d557d15645eccbfa6640f4682bce20d9a8da68825e4e4e236e1",
+  "csv_inference_seconds": 0.12173059999986435
+}

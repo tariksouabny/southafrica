@@ -1,0 +1,5 @@
+control,measure,pairs,median_change,median_absolute_change,p90_absolute_change
+Minute shuffle,ridge_response,1579,-0.002843624048,0.006377562767,0.04858220464
+Minute shuffle,addition_evidence,1579,0.001074354663,0.002261729575,0.0377861639
+Five-minute dropout,ridge_response,1579,-0.1105627629,0.1105627629,0.4266556927
+Five-minute dropout,addition_evidence,1579,-0.2809309278,0.2809309278,0.9608138562

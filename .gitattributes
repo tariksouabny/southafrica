@@ -1,0 +1,4 @@
+# Preserve the exact bytes of downloaded inputs and frozen run artifacts.
+data/** -text
+models/** -text
+outputs/** -text

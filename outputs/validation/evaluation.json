@@ -1,0 +1,29 @@
+{
+  "seed": 20261128,
+  "frozen_run_sha256": "668ba1abd517759a603a8c65e1e0bdccc0c53f863681896aef76383d7ece6a5a",
+  "background_files": {
+    "New Durban periods": {
+      "file": "02_Durban.parquet",
+      "sha256": "a152acad97f66886a3ce48aa5cbfb3747faa8c070a34815131b91632f63c7119"
+    },
+    "Fish Hoek recorders": {
+      "file": "09_Fish_Hoek.parquet",
+      "sha256": "75f20f64fc7bf09cb9255b497a8b75e377e79beb52235709c98f489b7b85526d"
+    },
+    "Riy Banks recordings": {
+      "file": "06_Riy_Banks.parquet",
+      "sha256": "455633242957f6dcbda0f0221fb07c17e60721b7777955706a1b04c965cc087c"
+    }
+  },
+  "unused_background_for_final": "13_Saldhana_Bay.parquet",
+  "reserved_passage_recordings": [
+    "hearmyship:1063",
+    "hearmyship:1080",
+    "hearmyship:1062",
+    "hearmyship:1115",
+    "hearmyship:1116",
+    "hearmyship:1127",
+    "hearmyship:1138",
+    "hearmyship:1149"
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "purpose": "Frozen artificial-addition benchmark. Bird Island is development data.",
+  "python": "3.14.6",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0"
+  },
+  "seed": 42,
+  "seed_spawn_keys": {
+    "train_background": [
+      0,
+      0
+    ],
+    "train_addition": [
+      0,
+      1
+    ],
+    "development_background": [
+      1,
+      0
+    ],
+    "development_addition": [
+      1,
+      1
+    ]
+  },
+  "preprocessing": {
+    "window_minutes": 15,
+    "band_columns": [
+      "TOL_31.6",
+      "TOL_39.8",
+      "TOL_50.1",
+      "TOL_63.1",
+      "TOL_79.4",
+      "TOL_100",
+      "TOL_125.9",
+      "TOL_158.5",
+      "TOL_199.5",
+      "TOL_251.2",
+      "TOL_316.2",
+      "TOL_398.1",
+      "TOL_501.2",
+      "TOL_631",
+      "TOL_794.3",
+      "TOL_1000",
+      "TOL_1258.9",
+      "TOL_1584.9",
+      "TOL_1995.3",
+      "TOL_2511.9",
+      "TOL_3162.3",
+      "TOL_3981.1",
+      "TOL_5011.9",
+      "TOL_6309.6",
+      "TOL_7943.3"
+    ],
+    "min_duration_seconds": 55,
+    "min_observed_fraction": 0.8,
+    "max_windows_per_site": 500,
+    "clock": "export clock, floor to minute and quarter-hour, exclude duplicate recorder minutes",
+    "db_to_energy": "10 ** (dB / 10) on finite cells",
+    "solver_threads_at_fit": 2
+  },
+  "nmf": {
+    "background_components": 6,
+    "addition_components": 4,
+    "background_sample_size": 6000,
+    "init": "nndsvda",
+    "solver": "cd",
+    "beta_loss": "frobenius",
+    "tol": 0.0001,
+    "max_iter": 800,
+    "background_iterations": 271,
+    "addition_iterations": 518,
+    "random_state": 42,
+    "nnls_maxiter": 100
+  },
+  "ridge": {
+    "alpha": 10.0,
+    "preprocessing": [
+      "median imputation",
+      "standardization"
+    ],
+    "features": [
+      "TOL_31.6_median_db",
+      "TOL_39.8_median_db",
+      "TOL_50.1_median_db",
+      "TOL_63.1_median_db",
+      "TOL_79.4_median_db",
+      "TOL_100_median_db",
+      "TOL_125.9_median_db",
+      "TOL_158.5_median_db",
+      "TOL_199.5_median_db",
+      "TOL_251.2_median_db",
+      "TOL_316.2_median_db",
+      "TOL_398.1_median_db",
+      "TOL_501.2_median_db",
+      "TOL_631_median_db",
+      "TOL_794.3_median_db",
+      "TOL_1000_median_db",
+      "TOL_1258.9_median_db",
+      "TOL_1584.9_median_db",
+      "TOL_1995.3_median_db",
+      "TOL_2511.9_median_db",
+      "TOL_3162.3_median_db",
+      "TOL_3981.1_median_db",
+      "TOL_5011.9_median_db",
+      "TOL_6309.6_median_db",
+      "TOL_7943.3_median_db",
+      "TOL_31.6_range_db",
+      "TOL_39.8_range_db",
+      "TOL_50.1_range_db",
+      "TOL_63.1_range_db",
+      "TOL_79.4_range_db",
+      "TOL_100_range_db",
+      "TOL_125.9_range_db",
+      "TOL_158.5_range_db",
+      "TOL_199.5_range_db",
+      "TOL_251.2_range_db",
+      "TOL_316.2_range_db",
+      "TOL_398.1_range_db",
+      "TOL_501.2_range_db",
+      "TOL_631_range_db",
+      "TOL_794.3_range_db",
+      "TOL_1000_range_db",
+      "TOL_1258.9_range_db",
+      "TOL_1584.9_range_db",
+      "TOL_1995.3_range_db",
+      "TOL_2511.9_range_db",
+      "TOL_3162.3_range_db",
+      "TOL_3981.1_range_db",
+      "TOL_5011.9_range_db",
+      "TOL_6309.6_range_db",
+      "TOL_7943.3_range_db",
+      "mean_abs_minute_change_db",
+      "observed_fraction"
+    ]
+  },
+  "source_sha256": {
+    "data/raw/South_African_Real_Acoustics/acoustics/02_Durban.parquet": "a152acad97f66886a3ce48aa5cbfb3747faa8c070a34815131b91632f63c7119",
+    "data/raw/South_African_Real_Acoustics/acoustics/03_Cape_Recife.parquet": "19cc712eccc3de70539314b712fab8215a0fbb146817fd26789b1eaabd81ef11",
+    "data/raw/South_African_Real_Acoustics/acoustics/10_Sea_Point.parquet": "e160c52f800af7a9ad3557c590c7ad6f6c1b7a7ad921018b8ec4cc5dfd542484",
+    "data/raw/South_African_Real_Acoustics/acoustics/04_Bird_Island.parquet": "ea0fb845751e0b144d11f0128fff8f4a037b097fa2416998cc95610b7b4b86d9"
+  },
+  "metrics": {
+    "Training mean": {
+      "RMSE": 0.24972629127162263,
+      "MAE": 0.22287330789352197,
+      "1 - RMSE": 0.7502737087283774
+    },
+    "Ridge": {
+      "RMSE": 0.16177755937401406,
+      "MAE": 0.11631482194376702,
+      "1 - RMSE": 0.8382224406259859
+    },
+    "HistGradientBoostingRegressor": {
+      "RMSE": 0.19962294442388567,
+      "MAE": 0.16735882537435537,
+      "1 - RMSE": 0.8003770555761143
+    },
+    "NMF": {
+      "RMSE": 0.13277018115674616,
+      "MAE": 0.0954839025809023,
+      "1 - RMSE": 0.8672298188432539
+    }
+  },
+  "artifacts": {
+    "04d_nmf_source_separation.ipynb": "4c1014dfb3ca16dbf86db75a5d5ac7192d2758194f74852f3478410686c2414a",
+    "acoustic_regression.py": "d90c624f6e39c937eef15f7a6313d4ce6de74e73b79ff8d93a774278145bcb1d",
+    "bases.npz": "92c354a48b4c5a76877deff323ec021704318485d62b56841e18768713653a38",
+    "development_predictions.csv": "dc808811a3808f1b71379f78e30d5855b131c3f08caeb5db6d37909e19c8a314",
+    "inference.py": "db690e3263e9b0cca54659a723909127e57ba40fae05295ea850bb9fcedcff71",
+    "mixed_windows.npz": "007ff979179567fa8deb3ae99f3b382e6a49f1818541d2178a7f408e2a812f0f",
+    "ridge.joblib": "c49930fd5e9724f35ae4c6bbfb9be5a23ee90bf60e56b592b4f93b480d8361b2",
+    "training_windows.csv": "14b44eb1fc03b621f9171404996d402e343dfe26907202ad95046403435c8626"
+  }
+}

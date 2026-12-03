@@ -1,0 +1,14 @@
+{
+  "selection_sha256": "a40ef6a31799f5c5a7cc6810cc813c40ad62ee522ca0c8b322e64b21093df13f",
+  "selected_model": "Recorded Ridge",
+  "seed": 20261129,
+  "windows": 142,
+  "background_periods": 24,
+  "passage_recordings": 8,
+  "recording_dates": [
+    "2023-09-05",
+    "2023-09-06"
+  ],
+  "background_source": "13_Saldhana_Bay.parquet",
+  "background_sha256": "eab52f06eaf754c6f916452a7effe8cc130a200adc57f60e35ac5745938d7a59"
+}

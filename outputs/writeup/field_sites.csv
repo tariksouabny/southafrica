@@ -1,0 +1,3 @@
+site_name,recorders,recorder_days,recorder_weeks,windows,complete_windows,baseline_windows,first_export_day,last_export_day,relative_export_db,relative_export_db_lower,relative_export_db_upper,ridge_response,ridge_response_lower,ridge_response_upper,addition_evidence,addition_evidence_lower,addition_evidence_upper,latitude_candidate,longitude_candidate
+Richards Bay,3,180,122,1430,1099,1430,2017-05-09,2024-05-25,1.505278392,-0.01532116675,3.049818956,0.08489922246,0.07474341266,0.09520160941,0.3959287418,0.3646489718,0.4270543142,-28.808731,32.089663
+St Francis,1,60,24,480,480,480,2015-04-21,2016-02-04,2.159245499,-0.7848358165,5.239855109,0.4063535968,0.3571290722,0.4546083572,0.5878724641,0.5168074654,0.6561443837,-34.1245,24.9494

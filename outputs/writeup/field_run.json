@@ -1,0 +1,39 @@
+{
+  "selection": {
+    "minimum_coverage": 0.5,
+    "days_per_recorder": 60,
+    "windows_per_day": 8,
+    "clock": "original acoustic export"
+  },
+  "controls": {
+    "seed": 20261131,
+    "dropout_zero_based_slots": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "bootstrap": {
+    "seed": 20261130,
+    "replicates": 2000,
+    "unit": "recorder-week"
+  },
+  "package_versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "matplotlib": "3.11.2",
+    "scikit-learn": "1.9.1"
+  },
+  "inputs": {
+    "data/raw/South_African_Real_Acoustics/acoustics/01_Richards_Bay.parquet": "c6bc7821a48e9327f8ac7d0d9097a46e6335d53d56d0c4d24ca2d7a542360590",
+    "data/raw/South_African_Real_Acoustics/acoustics/07_St_Francis.parquet": "5d05cd9db1761905a147fdd6f82bbd59e782df263be7a0dfe819382dbf04f809",
+    "data/raw/South_African_Real_Acoustics/stations.csv": "8037b5d3a521f01f069c849c6bb1bcac139eaa283e9253d48c6fd59b408cb563",
+    "data/raw/South_African_Real_Acoustics/recorders.csv": "781606b5716ee8e2c8aa2c417aa437e5c4d94cb486550dce5631942d8bef5053",
+    "data/external/natural_earth/ne_110m_coastline.geojson": "851f581ff5ffb844deed8ae1a9ce22e3c4bb3d74fa342cadb5d8e39b41ae7c3c",
+    "models/recorded_ridge_submission_v1/run.json": "3c621875a4268d557d15645eccbfa6640f4682bce20d9a8da68825e4e4e236e1"
+  },
+  "coastline_source": "Natural Earth 1:110m coastline v5.1.2"
+}

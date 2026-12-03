@@ -1,0 +1,14 @@
+{
+  "name": "Recorded Ridge",
+  "configuration": {
+    "kind": "recorded_ridge",
+    "uses_nmf_share": false
+  },
+  "selection_metric": "Mean RMSE across four disjoint recording-date and background-block folds",
+  "score": 0.14667312042918584,
+  "base_run_sha256": "668ba1abd517759a603a8c65e1e0bdccc0c53f863681896aef76383d7ece6a5a",
+  "development_predictions_sha256": "2b6c790317789d84846c512c8ce4cd654d2ea9755aaf3a6d9285efc8efc92eb6",
+  "artifacts": {
+    "ridge.joblib": "df1b6a76c034da5b287b82e240c669d236f76638f6a6fe148d42c5b43a83e1d6"
+  }
+}

@@ -2,7 +2,7 @@
 
 How well can a model identify the acoustic energy from a vessel passage when it sees only fifteen minutes of band levels? The South African archive provides real hydrophone backgrounds without verified labels for individual sound sources. I added passage references to measured backgrounds in linear energy, calculate the added share on the observed cells, and test how well models recover that share from the mixture alone. The field study then compares the frozen model with measured sound at two unused sites. [Challenge overview and data](https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge)
 
-The full [LaTeX whitepaper](writeup/whitepaper.tex) describes the split design, the public submission, and the field cases and controls.
+The whitepaper describes the split design, the public submission, and the field cases and controls. [PDF](outputs/writeup/whitepaper.pdf) · [LaTeX source](writeup/whitepaper.tex)
 
 ## Findings
 
@@ -31,9 +31,14 @@ I applied the frozen models to 1,910 unaugmented windows from four held-out reco
 - [Acoustic exploration](notebooks/02_acoustic_exploration.ipynb) shows how gaps appear in complete and incomplete 15-minute windows.
 - [Grouped validation](notebooks/05_validation_error_analysis.ipynb) compares the frozen analytic baselines, inspects errors, and selects the recorded-passage model. The [model notebooks](notebooks/) include Ridge, histogram gradient boosting, a temporal CNN, and NMF.
 
-## Reproduce the paper
+## Inputs and saved results
 
-Obtain the South African acoustic archive through the challenge Data tab and extract it to `data/raw/South_African_Real_Acoustics/`. HearMyShip V1 clips are retrieved from the provider. The [recording manifests](writeup/inputs/hearmyship/) pin the URLs, group assignments, WAV checksums, and CC0 1.0 rights record. The map coastline is Natural Earth's public-domain 1:110m dataset, version 5.1.2. [Challenge archive](https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge/data) · [HearMyShip V1 licence](https://api.datacite.org/dois/10.57760.sciencedb.13099) · [Natural Earth coastline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/)
+- [Challenge inputs](data/raw/) include the South African acoustic archive, test inputs, and submission template. This private repository holds the challenge data for competition participation. [Zindi data rules](https://zindi.world/rules)
+- [Reference inputs](data/external/) contain the HearMyShip V1 WAV clips and Natural Earth 1:110m coastline, version 5.1.2. The [recording manifests](writeup/inputs/hearmyship/) pin the clip URLs, group assignments, and WAV checksums. [HearMyShip V1 licence](https://api.datacite.org/dois/10.57760.sciencedb.13099) · [Natural Earth coastline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/)
+- The [models directory](models/) contains the frozen NMF and Ridge checkpoints, preprocessing, and run manifests.
+- The [outputs directory](outputs/) contains the validation results, figures, submission CSVs, and compiled whitepaper.
+
+## Reproduce the paper
 
 From the repository root in PowerShell, set up the environment and build the grouped development scores. The commands pin the main packages used in the paper.
 
@@ -60,10 +65,6 @@ After model selection, score the reserved split and generate the field report.
 & $acousticPython -m src.final_validation
 & $acousticPython -m src.prepare_recorded_submission
 
-New-Item -ItemType Directory -Force -Path 'data/external/natural_earth' | Out-Null
-Invoke-WebRequest `
-    -Uri 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_coastline.geojson' `
-    -OutFile 'data/external/natural_earth/ne_110m_coastline.geojson'
 & $acousticPython -m src.writeup_benchmarks
 & $acousticPython -m src.field_analysis
 ```
@@ -74,4 +75,4 @@ With Tectonic installed, build the PDF from the repository root.
 tectonic --outdir outputs/writeup writeup/whitepaper.tex
 ```
 
-The PDF, measured case plots, field window identifiers, and run manifests are generated under `outputs/writeup/`. The benchmark and map previews live in `writeup/figures/`. The raw archive and fitted models are local inputs. The competition `Test.csv` is reserved for frozen submission inference via [the inference module](src/recorded_submission.py). Every paper analysis can run without that CSV.
+The PDF, measured case plots, field window identifiers, and run manifests are generated under `outputs/writeup/`. The benchmark and map previews live in `writeup/figures/`. The competition `Test.csv` is reserved for frozen submission inference via [the inference module](src/recorded_submission.py). Every paper analysis can run without that CSV.

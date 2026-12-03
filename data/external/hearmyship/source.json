@@ -1,0 +1,14 @@
+{
+  "provider": "https://hearmyship.fer.hr/",
+  "catalogue": "https://hearmyship.fer.hr/api/vessels-download?page=all",
+  "rights_record": "https://api.datacite.org/dois/10.57760/sciencedb.13099",
+  "version": "V1",
+  "rights": {
+    "rights": "Creative Commons Zero v1.0 Universal",
+    "rightsUri": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+    "schemeUri": "https://spdx.org/licenses/",
+    "rightsIdentifier": "cc0-1.0",
+    "rightsIdentifierScheme": "SPDX"
+  },
+  "selection": "Four spaced entries per date; stale links replaced by the nearest available entry on that date"
+}
