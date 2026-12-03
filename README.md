@@ -2,7 +2,7 @@
 
 How well can a model identify the acoustic energy from a vessel passage when it sees only fifteen minutes of band levels? The South African archive provides real hydrophone backgrounds without verified labels for individual sound sources. I added passage references to measured backgrounds in linear energy, calculate the added share on the observed cells, and test how well models recover that share from the mixture alone. The field study then compares the frozen model with measured sound at two unused sites. [Challenge overview and data](https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge)
 
-The whitepaper describes the split design, the public submission, and the field cases and controls. [PDF](outputs/writeup/whitepaper.pdf) · [LaTeX source](writeup/whitepaper.tex)
+The whitepaper describes the split design, the public submission, and the field cases and controls. [PDF](writeup/whitepaper.pdf) · [LaTeX source](writeup/whitepaper.tex)
 
 ## Findings
 
